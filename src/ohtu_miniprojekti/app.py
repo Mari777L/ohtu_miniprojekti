@@ -1,5 +1,11 @@
-from flask import Flask, render_template, request, flash, redirect, url_for
+from flask import Flask, render_template, request, flash, redirect, url_for # type: ignore
 import sqlite3
+import os
+import datetime
+from datetime import date
+
+DB_POLKU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viiteet.db")
+nykyinen_vuosi = date.today().year
 
 app = Flask(__name__)
 app.secret_key = "avain"
@@ -25,25 +31,17 @@ def lisaa_viite():
             flash("Vuosiluvun on oltava numero!")
             return redirect(url_for("index"))
 
+        if int(year) > nykyinen_vuosi:
+            flash("Vuosiluku ei voi olla tulevaisuudessa")
+            return redirect(url_for("index"))
+
         tallenna_viite(citation_key, author, title, year, reference_type)
         flash("viite lisätty")
         return redirect(url_for("index"))
     return render_template("index.html")
 
 def tallenna_viite(citation_key, author, title, year, reference_type):
-    with sqlite3.connect("viitteet.db") as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS viitteet (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                citation_key TEXT NOT NULL,
-                author TEXT NOT NULL,
-                title TEXT NOT NULL,
-                year INTEGER NOT NULL,
-                reference_type TEXT NOT NULL
-            )
-            """
-        )
+    with sqlite3.connect(DB_POLKU) as conn:
         conn.execute(
             "INSERT INTO viitteet (citation_key, author, title, year, reference_type) "
             "VALUES (?, ?, ?, ?, ?)",
@@ -52,14 +50,15 @@ def tallenna_viite(citation_key, author, title, year, reference_type):
     conn.close()
 
 def hae_viitteet():
-    with sqlite3.connect("viitteet.db") as conn:
+    alusta_tietokanta()
+    conn = sqlite3.connect(DB_POLKU)
+    try:
         conn.row_factory = sqlite3.Row
-
-        viitteet = conn.execute(
+        return conn.execute(
             "SELECT * FROM viitteet ORDER BY id DESC"
         ).fetchall()
-
-    return viitteet
+    finally:
+        conn.close()
 
 @app.route("/viitelista")
 def viitelista():
@@ -68,7 +67,7 @@ def viitelista():
 
 @app.route("/muokkaa/<int:id>", methods=["GET", "POST"])
 def muokkaa_viite(id):
-    with sqlite3.connect("viitteet.db") as conn:
+    with sqlite3.connect(DB_POLKU) as conn:
         conn.row_factory = sqlite3.Row
 
         viite = conn.execute(
@@ -114,7 +113,7 @@ def muokkaa_viite(id):
 @app.route("/poista/<int:id>", methods=["POST"])
 def poista_viite(id):
 
-    with sqlite3.connect("viitteet.db") as conn:
+    with sqlite3.connect(DB_POLKU) as conn:
 
         conn.execute(
             "DELETE FROM viitteet WHERE id = ?",
@@ -125,8 +124,26 @@ def poista_viite(id):
 
     return redirect(url_for("viitelista"))
 
-
+def alusta_tietokanta():
+    conn = sqlite3.connect(DB_POLKU)
+    try:
+        with conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS viitteet (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    citation_key TEXT NOT NULL,
+                    author TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    year INTEGER NOT NULL,
+                    reference_type TEXT NOT NULL
+                )
+                """
+            )
+    finally:
+        conn.close()
     
 if __name__ == "__main__":
+    alusta_tietokanta()
     app.run(debug=True, host="0.0.0.0", port=5001)
     #app.run(host="0.0.0.0", port=80)
