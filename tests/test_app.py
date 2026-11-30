@@ -23,7 +23,7 @@ def test_db():
     #os.unlink(test_db)
 
 @pytest.fixture
-def client():
+def client(test_db):
     app.config["TESTING"] = True
     
     with app.test_client() as client:
