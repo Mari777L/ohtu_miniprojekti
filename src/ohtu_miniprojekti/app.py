@@ -1,8 +1,8 @@
-from flask import Flask, render_template, request, flash, redirect, url_for # type: ignore
 import sqlite3
 import os
 import datetime
 from datetime import date
+from flask import Flask, render_template, request, flash, redirect, url_for # type: ignore
 
 DB_POLKU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viiteet.db")
 nykyinen_vuosi = date.today().year
@@ -23,7 +23,7 @@ def lisaa_viite():
         year = request.form.get("year", "").strip()
         reference_type = request.form.get("type", "").strip()
 
-        if not author or not title or not year or not reference_type:
+        if not citation_key or not author or not title or not year or not reference_type:
             flash("Kaikki kentät on täytettävä!")
             return redirect(url_for("index"))
 

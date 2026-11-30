@@ -17,6 +17,7 @@ def test_viitteen_lisaaminen_onnistuu(client):
         response = client.post(
             "/viitteet",
             data={
+                "citation_key": "Martin2008",
                 "author": "Robert C. Martin",
                 "title": "Clean Code",
                 "year": "2008",
@@ -27,7 +28,7 @@ def test_viitteen_lisaaminen_onnistuu(client):
         assert response.status_code == 200
         assert "viite lisätty".encode("utf-8") in response.data
         mock_tallenna.assert_called_once_with(
-            "Robert C. Martin", "Clean Code", "2008", "Kirja"
+            "Martin2008", "Robert C. Martin", "Clean Code", "2008", "Kirja"
         )
 
 def test_tyhja_kentta_ei_tallenna_viitetta(client):
@@ -51,6 +52,7 @@ def test_virheellinen_vuosi_ei_tallenna_viitetta(client):
         response = client.post(
             "/viitteet",
             data={
+                "citation_key": "Martin2008",
                 "author": "Robert C. Martin",
                 "title": "Clean Code",
                 "year": "kissa",
