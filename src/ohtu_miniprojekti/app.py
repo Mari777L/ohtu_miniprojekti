@@ -87,7 +87,7 @@ def muokkaa_viite(id):
             year = request.form.get("year", "").strip()
             reference_type = request.form.get("type", "").strip()
 
-            
+         
             conn.execute("""
                 UPDATE viitteet
                 SET citation_key = ?,

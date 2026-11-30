@@ -13,6 +13,12 @@
 
 <body>
 
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <p id = "flash"> {{ messages[0] }}</p>
+        {% endif %}
+    {% endwith %}
+
     <header>
         <h1>Viitteiden hallinta</h1>
     </header>
