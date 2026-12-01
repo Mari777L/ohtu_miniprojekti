@@ -1,14 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="fi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Muokkaa viitettä</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
@@ -26,52 +25,59 @@
             <form method="POST">
 
                 <label for="citation_key">Referenssiavain</label>
-                <input type="text" id="citation_key"
-                       name="citation_key"
-                       value="{{ viite['citation_key'] }}"
-                       required>
+                <input type="text" id="citation_key" name="citation_key" value="{{ viite['citation_key'] }}" required>
 
                 <label for="author">Tekijä</label>
-                <input type="text" id="author"
-                       name="author"
-                       value="{{ viite['author'] }}"
-                       required>
+                <input type="text" id="author" name="author" value="{{ viite['author'] }}" required>
 
                 <label for="title">Otsikko</label>
-                <input type="text" id="title"
-                       name="title"
-                       value="{{ viite['title'] }}"
-                       required>
+                <input type="text" id="title" name="title" value="{{ viite['title'] }}" required>
 
                 <label for="year">Julkaisuvuosi</label>
-                <input type="number" id="year"
-                       name="year"
-                       value="{{ viite['year'] }}"
-                       required>
+                <input type="number" id="year" name="year" value="{{ viite['year'] }}" required>
 
                 <label for="type">Viitteen tyyppi</label>
 
                 <select id="type" name="type" required>
-                    <option value="Verkkosivu"
-                        {% if viite['reference_type'] == 'Verkkosivu' %}selected{% endif %}>
+                    <option value="Verkkosivu" {% if viite['reference_type']=='Verkkosivu' %}selected{% endif %}>
                         Verkkosivu
                     </option>
 
-                    <option value="Kirja"
-                        {% if viite['reference_type'] == 'Kirja' %}selected{% endif %}>
+                    <option value="Kirja" {% if viite['reference_type']=='Kirja' %}selected{% endif %}>
                         Kirja
                     </option>
 
-                    <option value="Artikkeli"
-                        {% if viite['reference_type'] == 'Artikkeli' %}selected{% endif %}>
+                    <option value="Artikkeli" {% if viite['reference_type']=='Artikkeli' %}selected{% endif %}>
                         Artikkeli
                     </option>
 
-                    <option value="Muu"
-                        {% if viite['reference_type'] == 'Muu' %}selected{% endif %}>
+                    <option value="Muu" {% if viite['reference_type']=='Muu' %}selected{% endif %}>
                         Muu
                     </option>
                 </select>
+
+                <div id="kentat-verkkosivu">
+                    <label for="url">Verkko-osoite</label>
+                    <input type="text" id="url" name="url" placeholder="https://esimerkki.fi">
+                </div>
+
+                <div id="kentat-kirja" style="display: none;">
+                    <label for="publisher">Kustantaja</label>
+                    <input type="text" id="publisher" name="publisher" placeholder="Esim. Otava">
+                </div>
+
+                <div id="kentat-artikkeli" style="display: none;">
+                    <label for="journal">Lehti</label>
+                    <input type="text" id="journal" name="journal" placeholder="Lehden nimi">
+
+                    <label for="pages">Sivunumerot</label>
+                    <input type="text" id="pages" name="pages" placeholder="Esim. 12-18">
+                </div>
+
+                <div id="kentat-muu" style="display: none;">
+                    <label for="note">Lisätieto</label>
+                    <input type="text" id="note" name="note" placeholder="Muut tiedot">
+                </div>
 
                 <button type="submit">Tallenna muutokset</button>
 
@@ -91,5 +97,36 @@
         Viitteiden hallinta © 2026
     </footer>
 
+    <script>
+        const tyyppiValikko = document.getElementById("type");
+        const verkkosivuKentat = document.getElementById("kentat-verkkosivu");
+        const kirjaKentat = document.getElementById("kentat-kirja");
+        const artikkeliKentat = document.getElementById("kentat-artikkeli");
+        const muuKentat = document.getElementById("kentat-muu");
+
+        function paivitaKentat() {
+            verkkosivuKentat.style.display = "none";
+            kirjaKentat.style.display = "none";
+            artikkeliKentat.style.display = "none";
+            muuKentat.style.display = "none";
+
+            const valittu = tyyppiValikko.value;
+
+            if (valittu === "Verkkosivu") {
+                verkkosivuKentat.style.display = "block";
+            } else if (valittu === "Kirja") {
+                kirjaKentat.style.display = "block";
+            } else if (valittu === "Artikkeli") {
+                artikkeliKentat.style.display = "block";
+            } else if (valittu === "Muu") {
+                muuKentat.style.display = "block";
+            }
+        }
+
+        tyyppiValikko.addEventListener("change", paivitaKentat);
+        paivitaKentat();
+    </script>
+
 </body>
+
 </html>

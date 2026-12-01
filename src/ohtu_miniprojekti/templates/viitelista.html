@@ -1,22 +1,21 @@
-
 <!DOCTYPE html>
 <html lang="fi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Viitelista</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
     {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <p id = "flash"> {{ messages[0] }}</p>
-        {% endif %}
+    {% if messages %}
+    <p id="flash"> {{ messages[0] }}</p>
+    {% endif %}
     {% endwith %}
 
     <header>
@@ -31,63 +30,95 @@
 
             {% if viitteet %}
 
-                <div class="viite-lista">
+            <div class="viite-lista">
 
-                    {% for viite in viitteet %}
+                {% for viite in viitteet %}
 
-                    <div class="viite-moduuli">
+                <div class="viite-moduuli">
 
-                        <div class="viite-otsikko">
-                            <h3>{{ viite["citation_key"] }}</h3>
-                            <span>{{ viite["reference_type"] }}</span>
-                        </div>
+                    <div class="viite-otsikko">
+                        <h3>{{ viite["citation_key"] }}</h3>
+                        <span>{{ viite["reference_type"] }}</span>
+                    </div>
 
-                        <p>
-                            <strong>Tekijä:</strong>
-                            {{ viite["author"] }}
-                        </p>
+                    <p>
+                        <strong>Tekijä:</strong>
+                        {{ viite["author"] }}
+                    </p>
 
-                        <p>
-                            <strong>Otsikko:</strong>
-                            {{ viite["title"] }}
-                        </p>
+                    <p>
+                        <strong>Otsikko:</strong>
+                        {{ viite["title"] }}
+                    </p>
 
-                        <p>
-                            <strong>Julkaisuvuosi:</strong>
-                            {{ viite["year"] }}
-                        </p>
+                    <p>
+                        <strong>Julkaisuvuosi:</strong>
+                        {{ viite["year"] }}
+                    </p>
 
-                        <!-- Muokkaa ja poista painikkeet -->
+                    {% if viite.url %}
+                    <p>
+                        <strong>Verkko-osoite:</strong>
+                        {{ viite.url }}
+                    </p>
+                    {% endif %}
 
-                        <div class="viite-toiminnot">
+                    {% if viite.publisher %}
+                    <p>
+                        <strong>Kustantaja:</strong>
+                        {{ viite.publisher }}
+                    </p>
+                    {% endif %}
 
-                            <a href="{{ url_for('muokkaa_viite', id=viite['id']) }}"
-                               class="muokkaa-nappi">
-                                Muokkaa
-                            </a>
+                    {% if viite.journal %}
+                    <p>
+                        <strong>Lehti:</strong>
+                        {{ viite.journal }}
+                    </p>
+                    {% endif %}
 
-                            <form action="{{ url_for('poista_viite', id=viite['id']) }}"
-                                  method="POST"
-                                  onsubmit="return confirm('Haluatko varmasti poistaa tämän viitteen?');">
+                    {% if viite.pages %}
+                    <p>
+                        <strong>Sivunumerot:</strong>
+                        {{ viite.pages }}
+                    </p>
+                    {% endif %}
 
-                                <button type="submit"
-                                        class="poista-nappi">
-                                    Poista
-                                </button>
+                    {% if viite.note %}
+                    <p>
+                        <strong>Lisätieto:</strong>
+                        {{ viite.note }}
+                    </p>
+                    {% endif %}
 
-                            </form>
+                    <!-- Muokkaa ja poista painikkeet -->
 
-                        </div>
+                    <div class="viite-toiminnot">
+
+                        <a href="{{ url_for('muokkaa_viite', id=viite['id']) }}" class="muokkaa-nappi">
+                            Muokkaa
+                        </a>
+
+                        <form action="{{ url_for('poista_viite', id=viite['id']) }}" method="POST"
+                            onsubmit="return confirm('Haluatko varmasti poistaa tämän viitteen?');">
+
+                            <button type="submit" class="poista-nappi">
+                                Poista
+                            </button>
+
+                        </form>
 
                     </div>
 
-                    {% endfor %}
-
                 </div>
+
+                {% endfor %}
+
+            </div>
 
             {% else %}
 
-                <p>Viitteitä ei ole vielä lisätty.</p>
+            <p>Viitteitä ei ole vielä lisätty.</p>
 
             {% endif %}
 
@@ -106,4 +137,5 @@
     </footer>
 
 </body>
+
 </html>

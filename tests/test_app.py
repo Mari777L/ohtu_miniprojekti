@@ -150,3 +150,36 @@ def test_viitetta_ei_loydy(client):
 
     assert response.status_code == 200
     assert "Viitettä ei löytynyt!".encode("utf-8") in response.data
+
+def test_viitteen_poistaminen_onnistuu(client, test_db):
+    with sqlite3.connect(test_db) as conn:
+        conn.execute("""
+            INSERT INTO viitteet
+            (citation_key, author, title, year, reference_type)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "Poistettava",
+            "Testi Tekijä",
+            "Testi Otsikko",
+            2000,
+            "Kirja"
+        ))
+
+        viite_id = conn.execute(
+            "SELECT last_insert_rowid()"
+        ).fetchone()[0]
+
+    response = client.post(
+        f"/poista/{viite_id}",
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "Viite poistettu!".encode("utf-8") in response.data
+
+    with sqlite3.connect(test_db) as conn:
+        viite = conn.execute(
+            "SELECT * FROM viitteet WHERE id = ?",
+            (viite_id,)
+        ).fetchone()
+
+    assert viite is None

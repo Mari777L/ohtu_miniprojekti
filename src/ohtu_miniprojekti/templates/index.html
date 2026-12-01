@@ -1,20 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="fi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Viitteiden hallinta</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
     {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <p id = "flash"> {{ messages[0] }}</p>
-        {% endif %}
+    {% if messages %}
+    <p id="flash"> {{ messages[0] }}</p>
+    {% endif %}
     {% endwith %}
 
     <script>
@@ -37,22 +36,18 @@
             <h2>Lisää uusi viite</h2>
 
             <form name="viite" action="/viitteet" method="POST">
-            <label for="citation_key">Referenssiavain</label>
-            <input type="text" id="citation_key" name="citation_key"
-                        placeholder="Esim. Smith2026" required>
+                <label for="citation_key">Referenssiavain</label>
+                <input type="text" id="citation_key" name="citation_key" placeholder="Esim. Smith2026" required>
 
 
                 <label for="author">Tekijä</label>
-                <input type="text" id="author" name="author"
-                       placeholder="Tekijän nimi">
+                <input type="text" id="author" name="author" placeholder="Tekijän nimi">
 
                 <label for="title">Otsikko</label>
-                <input type="text" id="title" name="title"
-                       placeholder="Lähteen otsikko">
+                <input type="text" id="title" name="title" placeholder="Lähteen otsikko">
 
                 <label for="year">Julkaisuvuosi</label>
-                <input type="number" id="year" name="year"
-                       placeholder="2026">
+                <input type="number" id="year" name="year" placeholder="2026">
 
                 <label for="type">Viitteen tyyppi</label>
                 <select id="type" name="type">
@@ -62,26 +57,79 @@
                     <option>Muu</option>
                 </select>
 
+                <div id="kentat-verkkosivu">
+                    <label for="url">Verkko-osoite</label>
+                    <input type="text" id="url" name="url" placeholder="https://esimerkki.fi">
+                </div>
+
+                <div id="kentat-kirja" style="display: none;">
+                    <label for="publisher">Kustantaja</label>
+                    <input type="text" id="publisher" name="publisher" placeholder="Esim. Otava">
+                </div>
+
+                <div id="kentat-artikkeli" style="display: none;">
+                    <label for="journal">Lehti</label>
+                    <input type="text" id="journal" name="journal" placeholder="Lehden nimi">
+
+                    <label for="pages">Sivunumerot</label>
+                    <input type="text" id="pages" name="pages" placeholder="Esim. 12-18">
+                </div>
+
+                <div id="kentat-muu" style="display: none;">
+                    <label for="note">Lisätieto</label>
+                    <input type="text" id="note" name="note" placeholder="Muut tiedot">
+                </div>
+
                 <button type="submit">Lisää viite</button>
             </form>
         </section>
 
-    <section class="card">
-    <h2>Viitelistat</h2>
+        <section class="card">
+            <h2>Viitelistat</h2>
 
-    <p>Katso kaikki lisätyt viitteet.</p>
+            <p>Katso kaikki lisätyt viitteet.</p>
 
-    <a href="{{ url_for('viitelista') }}">
-        Näytä viitelista
-    </a>
-    </section>
-    
+            <a href="{{ url_for('viitelista') }}">
+                Näytä viitelista
+            </a>
+        </section>
+
     </main>
 
     <footer>
         Viitteiden hallinta © 2026
     </footer>
 
-</body>
-</html>
+    <script>
+        const tyyppiValikko = document.getElementById("type");
+        const verkkosivuKentat = document.getElementById("kentat-verkkosivu");
+        const kirjaKentat = document.getElementById("kentat-kirja");
+        const artikkeliKentat = document.getElementById("kentat-artikkeli");
+        const muuKentat = document.getElementById("kentat-muu");
 
+        function paivitaKentat() {
+            verkkosivuKentat.style.display = "none";
+            kirjaKentat.style.display = "none";
+            artikkeliKentat.style.display = "none";
+            muuKentat.style.display = "none";
+
+            const valittu = tyyppiValikko.value;
+
+            if (valittu === "Verkkosivu") {
+                verkkosivuKentat.style.display = "block";
+            } else if (valittu === "Kirja") {
+                kirjaKentat.style.display = "block";
+            } else if (valittu === "Artikkeli") {
+                artikkeliKentat.style.display = "block";
+            } else if (valittu === "Muu") {
+                muuKentat.style.display = "block";
+            }
+        }
+
+        tyyppiValikko.addEventListener("change", paivitaKentat);
+        paivitaKentat();
+    </script>
+
+</body>
+
+</html>
