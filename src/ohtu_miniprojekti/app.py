@@ -4,10 +4,30 @@ import datetime
 from datetime import date
 from flask import Flask, render_template, request, flash, redirect, url_for # type: ignore
 
-DB_POLKU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viiteet.db")
+DB_POLKU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viitteet.db")
 nykyinen_vuosi = date.today().year
 
+def alusta_tietokanta():
+    conn = sqlite3.connect(DB_POLKU)
+    try:
+        with conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS viitteet (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    citation_key TEXT NOT NULL,
+                    author TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    year INTEGER NOT NULL,
+                    reference_type TEXT NOT NULL
+                )
+                """
+            )
+    finally:
+        conn.close()
+
 app = Flask(__name__)
+alusta_tietokanta()
 app.secret_key = "avain"
 
 @app.route("/", methods =["GET", "POST"])
@@ -123,25 +143,6 @@ def poista_viite(id):
     flash("Viite poistettu!")
 
     return redirect(url_for("viitelista"))
-
-def alusta_tietokanta():
-    conn = sqlite3.connect(DB_POLKU)
-    try:
-        with conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS viitteet (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    citation_key TEXT NOT NULL,
-                    author TEXT NOT NULL,
-                    title TEXT NOT NULL,
-                    year INTEGER NOT NULL,
-                    reference_type TEXT NOT NULL
-                )
-                """
-            )
-    finally:
-        conn.close()
     
 if __name__ == "__main__":
     alusta_tietokanta()
