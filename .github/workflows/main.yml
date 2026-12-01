@@ -18,3 +18,8 @@ jobs:
         run: uv sync
       - name: Run tests
         run: uv run pytest
+      - name: Run Robot Framework tests
+        run: |
+          uv run flask --app src/ohtu_miniprojekti/app.py run &
+          sleep 3
+          uv run robot tests
