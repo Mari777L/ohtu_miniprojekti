@@ -22,4 +22,6 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "robotframework>=7.5.1",
+    "robotframework-seleniumlibrary>=6.9.0",
 ]
