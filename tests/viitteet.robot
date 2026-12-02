@@ -32,4 +32,4 @@ Tyhja kentta estaa viitteen tallennuksen
     Input Text    name=year            2026
     Select From List By Label    name=type    Kirja
     Click Button    Lisää viite
-    Page Should Contain    Kaikki kentät on täytettävä!
+    Wait Until Page Contains    Kaikki kentät on täytettävä!    timeout=3s
