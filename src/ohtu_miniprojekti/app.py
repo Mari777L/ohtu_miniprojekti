@@ -1,6 +1,5 @@
 import sqlite3
 import os
-import datetime
 from datetime import date
 from flask import Flask, render_template, request, flash, redirect, url_for # type: ignore
 
@@ -93,7 +92,9 @@ def lisaa_viite():
 def tallenna_viite(citation_key, author, title, year, reference_type, url, publisher, journal, pages, note):
     with sqlite3.connect(DB_POLKU) as conn:
         conn.execute(
-            "INSERT INTO viitteet (citation_key, author, title, year, reference_type, url, publisher, journal, pages, note) "
+            "INSERT INTO viitteet "
+            "(citation_key, author, title, year, reference_type, "
+            "url, publisher, journal, pages, note) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (citation_key, author, title, int(year), reference_type, url, publisher, journal, pages, note),
         )
@@ -142,7 +143,7 @@ def muokkaa_viite(id):
             journal = request.form.get("journal","").strip()
             pages = request.form.get("pages","").strip()
             note = request.form.get("note","").strip()
-    
+
             conn.execute("""
                 UPDATE viitteet
                 SET citation_key = ?,
@@ -188,7 +189,7 @@ def poista_viite(id):
     flash("Viite poistettu!")
 
     return redirect(url_for("viitelista"))
-    
+
 if __name__ == "__main__":
     alusta_tietokanta()
     app.run(debug=True, host="0.0.0.0", port=5000)

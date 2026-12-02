@@ -51,7 +51,7 @@ def test_viitteen_lisaaminen_onnistuu(client):
         assert response.status_code == 200
         assert "viite lisätty".encode("utf-8") in response.data
         mock_tallenna.assert_called_once_with(
-            "Martin2008", "Robert C. Martin", "Clean Code", "2008", "Kirja"
+            "Martin2008", "Robert C. Martin", "Clean Code", "2008", "Kirja", "", "", "", "", "",
         )
 
 def test_tyhja_kentta_ei_tallenna_viitetta(client):
