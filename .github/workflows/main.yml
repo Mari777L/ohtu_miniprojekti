@@ -25,6 +25,8 @@ jobs:
           uv run flask --app src/ohtu_miniprojekti/app.py run &
           sleep 3
           uv run robot tests
+      - name: Run tests
+        run: uv run coverage run --branch -m pytest  
       - name: Coverage report
         run: uv run coverage xml
       - name: Coverage report to Codecov
