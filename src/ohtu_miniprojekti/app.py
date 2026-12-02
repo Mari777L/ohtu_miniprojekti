@@ -146,5 +146,5 @@ def poista_viite(id):
     
 if __name__ == "__main__":
     alusta_tietokanta()
-    app.run(debug=True, host="0.0.0.0", port=5001)
+    app.run(debug=True, host="0.0.0.0", port=5000)
     #app.run(host="0.0.0.0", port=80)
