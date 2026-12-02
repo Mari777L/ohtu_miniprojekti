@@ -16,6 +16,8 @@ jobs:
           python-version: "3.14"
       - name: Install dependencies
         run: uv sync
+      - name: Run Pylint
+        run: uv run pylint src
       - name: Run tests
         run: uv run pytest
       - name: Run Robot Framework tests
