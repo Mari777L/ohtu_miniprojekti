@@ -19,10 +19,34 @@ def alusta_tietokanta():
                     author TEXT NOT NULL,
                     title TEXT NOT NULL,
                     year INTEGER NOT NULL,
-                    reference_type TEXT NOT NULL
+                    reference_type TEXT NOT NULL,
+                    url TEXT,
+                    publisher TEXT,
+                    journal TEXT,
+                    pages TEXT,
+                    note TEXT
                 )
                 """
             )
+
+            columns = [
+                "url",
+                "publisher",
+                "journal",
+                "pages",
+                "note"
+            ]
+
+            existing_columns = [
+                row[1] for row in
+                conn.execute("PRAGMA table_info(viitteet)").fetchall()
+            ]
+
+            for column in columns:
+                if column not in existing_columns:
+                    conn.execute(
+                        f"ALTER TABLE viitteet ADD COLUMN {column} TEXT"
+                    )
     finally:
         conn.close()
 
@@ -43,6 +67,12 @@ def lisaa_viite():
         year = request.form.get("year", "").strip()
         reference_type = request.form.get("type", "").strip()
 
+        url = request.form.get("url","").strip()
+        publisher = request.form.get("publisher","").strip()
+        journal = request.form.get("journal","").strip()
+        pages = request.form.get("pages","").strip()
+        note = request.form.get("note","").strip()
+
         if not citation_key or not author or not title or not year or not reference_type:
             flash("Kaikki kentät on täytettävä!")
             return redirect(url_for("index"))
@@ -55,17 +85,17 @@ def lisaa_viite():
             flash("Vuosiluku ei voi olla tulevaisuudessa")
             return redirect(url_for("index"))
 
-        tallenna_viite(citation_key, author, title, year, reference_type)
+        tallenna_viite(citation_key, author, title, year, reference_type, url, publisher, journal, pages, note)
         flash("viite lisätty")
         return redirect(url_for("index"))
     return render_template("index.html")
 
-def tallenna_viite(citation_key, author, title, year, reference_type):
+def tallenna_viite(citation_key, author, title, year, reference_type, url, publisher, journal, pages, note):
     with sqlite3.connect(DB_POLKU) as conn:
         conn.execute(
-            "INSERT INTO viitteet (citation_key, author, title, year, reference_type) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (citation_key, author, title, int(year), reference_type),
+            "INSERT INTO viitteet (citation_key, author, title, year, reference_type, url, publisher, journal, pages, note) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (citation_key, author, title, int(year), reference_type, url, publisher, journal, pages, note),
         )
     conn.close()
 
@@ -107,14 +137,24 @@ def muokkaa_viite(id):
             year = request.form.get("year", "").strip()
             reference_type = request.form.get("type", "").strip()
 
-         
+            url = request.form.get("url","").strip()
+            publisher = request.form.get("publisher","").strip()
+            journal = request.form.get("journal","").strip()
+            pages = request.form.get("pages","").strip()
+            note = request.form.get("note","").strip()
+    
             conn.execute("""
                 UPDATE viitteet
                 SET citation_key = ?,
                     author = ?,
                     title = ?,
                     year = ?,
-                    reference_type = ?
+                    reference_type = ?,
+                    url = ?,
+                    publisher = ?,
+                    journal = ?,
+                    pages = ?,
+                    note = ?
                 WHERE id = ?
             """, (
                 citation_key,
@@ -122,6 +162,11 @@ def muokkaa_viite(id):
                 title,
                 int(year),
                 reference_type,
+                url,
+                publisher,
+                journal,
+                pages,
+                note,
                 id
             ))
 

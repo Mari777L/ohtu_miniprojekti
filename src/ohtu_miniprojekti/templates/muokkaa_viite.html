@@ -58,25 +58,25 @@
 
                 <div id="kentat-verkkosivu">
                     <label for="url">Verkko-osoite</label>
-                    <input type="text" id="url" name="url" placeholder="https://esimerkki.fi">
+                    <input type="text" id="url" name="url" value="{{ viite['url'] }}">
                 </div>
 
                 <div id="kentat-kirja" style="display: none;">
                     <label for="publisher">Kustantaja</label>
-                    <input type="text" id="publisher" name="publisher" placeholder="Esim. Otava">
+                    <input type="text" id="publisher" name="publisher" value="{{ viite['publisher'] }}">
                 </div>
 
                 <div id="kentat-artikkeli" style="display: none;">
                     <label for="journal">Lehti</label>
-                    <input type="text" id="journal" name="journal" placeholder="Lehden nimi">
+                    <input type="text" id="journal" name="journal" value="{{ viite['journal'] }}">
 
                     <label for="pages">Sivunumerot</label>
-                    <input type="text" id="pages" name="pages" placeholder="Esim. 12-18">
+                    <input type="text" id="pages" name="pages" value="{{ viite['pages'] }}">
                 </div>
 
                 <div id="kentat-muu" style="display: none;">
                     <label for="note">Lisätieto</label>
-                    <input type="text" id="note" name="note" placeholder="Muut tiedot">
+                    <input type="text" id="note" name="note" value="{{ viite['note'] }}">
                 </div>
 
                 <button type="submit">Tallenna muutokset</button>
