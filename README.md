@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Mari777L/ohtu_miniprojekti/actions/workflows/main.yml/badge.svg)](https://github.com/Mari777L/ohtu_miniprojekti/actions/workflows/main.yml)
 
+[![codecov](https://codecov.io/gh/Mari777L/ohtu_miniprojekti/graph/badge.svg?token=XDPD194TQN)](https://codecov.io/gh/Mari777L/ohtu_miniprojekti)
+
 [backlog](https://docs.google.com/spreadsheets/d/1CqRRPWsBV3QMjNix_1jxSR2vZZYvND9gqpCrek9D4NQ/edit?usp=sharing)
 
 [linkki sovellukseen](http://localhost:5000/)
