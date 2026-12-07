@@ -28,6 +28,49 @@
 
             <h2>Viitelistat</h2>
 
+
+        <div class="suodatus-kortti">
+
+            <h3>Suodata viitteitä</h3>
+
+            <div class="suodatus-rivi">
+
+                <div>
+                    <label for="kirjoittajaSuodatus">Kirjoittaja</label>
+                    <input type="text" id="kirjoittajaSuodatus"
+                   placeholder="Hae kirjoittajaa...">
+                </div>
+
+                <div>
+                    <label for="vuosiSuodatus">Julkaisuvuosi</label>
+                    <input type="text" id="vuosiSuodatus"
+                    placeholder="Esim. 2024">
+                </div>
+
+                <div>
+                    <label for="type">Viitteen tyyppi</label>
+                    <select id="type">
+                        <option value="">Kaikki tyypit</option>
+                        <option value="Verkkosivu">Verkkosivu</option>
+                        <option value="Kirja">Kirja</option>
+                        <option value="Artikkeli">Artikkeli</option>
+                        <option value="Muu">Muu</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="button" onclick="tyhjennaSuodatus()">
+                Tyhjennä suodatus
+            </button>
+
+            <p id="tulosMaara"></p>
+
+        </div>
+
+
+  
+
             {% if viitteet %}
 
             <div class="viite-lista">
@@ -41,7 +84,7 @@
                         <span>{{ viite["reference_type"] }}</span>
                     </div>
 
-                    <p>
+                    <p data-author="{{ viite['author'] }}">
                         <strong>Tekijä:</strong>
                         {{ viite["author"] }}
                     </p>
@@ -51,7 +94,7 @@
                         {{ viite["title"] }}
                     </p>
 
-                    <p>
+                    <p data-year="{{ viite['year'] }}">
                         <strong>Julkaisuvuosi:</strong>
                         {{ viite["year"] }}
                     </p>
@@ -124,6 +167,10 @@
 
         </section>
 
+        <a href="{{ url_for('lataa_viitteet') }}" class="lataa-nappi">
+            Lataa viitteet (.bib)
+        </a>
+
         <section class="card">
             <a href="{{ url_for('index') }}">
                 Takaisin etusivulle
@@ -135,6 +182,75 @@
     <footer>
         Viitteiden hallinta © 2026
     </footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const kirjoittaja = document.getElementById("kirjoittajaSuodatus");
+    const vuosi = document.getElementById("vuosiSuodatus");
+    const tyyppi = document.getElementById("type");
+
+    const viitteet = document.querySelectorAll(".viite-moduuli");
+
+    function suodataViitteet() {
+
+        let maara = 0;
+
+        viitteet.forEach(viite => {
+
+            const kirjoittajaTeksti =
+                viite.querySelector("[data-author]").dataset.author.toLowerCase();
+
+            const vuosiTeksti =
+                viite.querySelector("[data-year]").dataset.year.toLowerCase();
+
+            const tyyppiTeksti =
+                viite.querySelector(".viite-otsikko span")
+                .innerText.trim().toLowerCase();
+
+            const kirjoittajaOk = kirjoittajaTeksti.includes(
+                kirjoittaja.value.trim().toLowerCase()
+            );
+
+            const vuosiOk = vuosiTeksti.includes(
+                vuosi.value.trim().toLowerCase()
+            );
+
+            const tyyppiOk = !tyyppi.value ||
+                tyyppiTeksti === tyyppi.value.toLowerCase();
+
+            if (kirjoittajaOk && vuosiOk && tyyppiOk) {
+                viite.style.display = "";
+                maara++;
+            } else {
+                viite.style.display = "none";
+            }
+
+        });
+
+        document.getElementById("tulosMaara").innerText =
+            "Näytetään " + maara + " / " + viitteet.length + " viitettä.";
+    }
+
+    function tyhjennaSuodatus() {
+
+        kirjoittaja.value = "";
+        vuosi.value = "";
+        tyyppi.value = "";
+
+        suodataViitteet();
+    }
+
+    kirjoittaja.addEventListener("input", suodataViitteet);
+    vuosi.addEventListener("input", suodataViitteet);
+    tyyppi.addEventListener("change", suodataViitteet);
+
+    window.tyhjennaSuodatus = tyhjennaSuodatus;
+
+    suodataViitteet();
+
+});
+</script>
 
 </body>
 

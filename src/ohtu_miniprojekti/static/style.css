@@ -168,6 +168,66 @@ footer {
     margin: 0;
 }
 
+.lataa-nappi {
+    display: inline-block;
+    background-color: #198754;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-bottom: 20px;
+}
+
+.lataa-nappi:hover {
+    background-color: #146c43;
+}
+
+
+.suodatus-kortti {
+    background: #f5f7fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.suodatus-rivi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.suodatus-rivi div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.suodatus-rivi input,
+.suodatus-rivi select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.suodatus-kortti button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.suodatus-kortti button:hover {
+    background: #1d4ed8;
+}
+
+#tulosMaara {
+    font-weight: bold;
+    margin-top: 12px;
+}
 
 
 

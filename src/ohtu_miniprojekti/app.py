@@ -190,6 +190,10 @@ def poista_viite(id):
 
     return redirect(url_for("viitelista"))
 
+@app.route('/lataa_viitteet')
+def lataa_viitteet():
+    return
+
 if __name__ == "__main__":
     alusta_tietokanta()
     app.run(debug=True, host="0.0.0.0", port=5000)
