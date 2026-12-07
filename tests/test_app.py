@@ -183,3 +183,46 @@ def test_viitteen_poistaminen_onnistuu(client, test_db):
         ).fetchone()
 
     assert viite is None
+
+def test_viitelistan_suodatusnakyma_toimii(client, test_db):
+    with sqlite3.connect(test_db) as conn:
+        conn.execute("""
+            INSERT INTO viitteet
+            (citation_key, author, title, year, reference_type)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "Pete2019",
+            "Pete",
+            "Mammutti",
+            2019,
+            "Verkkosivu"
+        ))
+        conn.execute("""
+            INSERT INTO viitteet
+            (citation_key, author, title, year, reference_type)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "Maija2023",
+            "Maija",
+            "Kandiopas",
+            2023,
+            "Kirja"
+        ))
+
+    response = client.get("/viitelista")
+    assert response.status_code == 200
+
+    sivu = response.data.decode("utf-8")
+
+    assert "kirjoittajaSuodatus" in sivu
+    assert "vuosiSuodatus" in sivu
+    assert "tyhjennaSuodatus" in sivu
+    assert "tulosMaara" in sivu
+
+    assert 'data-author="Pete"' in sivu
+    assert 'data-year="2019"' in sivu
+    assert "Verkkosivu" in sivu
+
+    assert 'data-author="Maija"' in sivu
+    assert 'data-year="2023"' in sivu
+    assert "Kirja" in sivu    
