@@ -1,7 +1,8 @@
 import sqlite3
 import os
+import io
 from datetime import date
-from flask import Flask, render_template, request, flash, redirect, url_for # type: ignore
+from flask import Flask, render_template, request, flash, redirect, url_for, send_file # type: ignore
 
 DB_POLKU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "viitteet.db")
 nykyinen_vuosi = date.today().year
@@ -190,9 +191,41 @@ def poista_viite(id):
 
     return redirect(url_for("viitelista"))
 
+def muotoile_bibtex(viite):
+    tyyppi_muunnos = {
+        "Verkkosivu": "misc",
+        "Kirja": "book",
+        "Artikkeli": "article",
+        "Muu": "misc"
+    }
+
+    bib_tyyppi = tyyppi_muunnos.get(viite["reference_type"], "misc")
+
+    kentat = [
+        f" author = {{{viite['author']}}}",
+        f" title = {{{viite['title']}}}",
+        f" year = {{{viite['year']}}}",
+    ]
+
+    for kentta in ["url", "publisher", "journal", "pages", "note"]:
+        if viite[kentta]:
+            kentat.append(f" {kentta} = {{{viite[kentta]}}}")
+
+    return f"@{bib_tyyppi}{{{viite['citation_key']},\n" + ",\n".join(kentat) + "\n}\n"
+
 @app.route('/lataa_viitteet')
 def lataa_viitteet():
-    return
+    viitteet = hae_viitteet()
+
+    if not viitteet:
+        flash("Ei ladattavia viitteitä!")
+        return redirect(url_for("viitelista"))
+
+    rivit = [muotoile_bibtex(viite) for viite in viitteet]
+    sisalto = "\n".join(rivit)
+    tiedosto = io.BytesIO(sisalto.encode("utf-8"))
+
+    return send_file(tiedosto, as_attachment=True, download_name="viitteet.bib", mimetype="application/x-bibtex")
 
 if __name__ == "__main__":
     alusta_tietokanta()
