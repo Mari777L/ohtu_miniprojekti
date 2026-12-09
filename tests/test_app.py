@@ -2,6 +2,7 @@ from unittest.mock import patch
 import pytest
 from ohtu_miniprojekti.app import app
 import ohtu_miniprojekti.app as application
+from ohtu_miniprojekti.app import muotoile_bibtex
 import sqlite3
 import tempfile
 import os
@@ -226,3 +227,56 @@ def test_viitelistan_suodatusnakyma_toimii(client, test_db):
     assert 'data-author="Maija"' in sivu
     assert 'data-year="2023"' in sivu
     assert "Kirja" in sivu    
+
+def test_muotoilu_toimii():
+    viite = {
+        "citation_key": "Martin2008",
+        "author": "Robert C. Martin",
+        "title": "Clean Code",
+        "year": 2008,
+        "reference_type": "Kirja",
+        "url": "",
+        "publisher": "otava",
+        "journal": "",
+        "pages": "",
+        "note": ""
+    }
+
+    odotettu = (
+        "@book{Martin2008,\n"
+        " author = {Robert C. Martin},\n"
+        " title = {Clean Code},\n"
+        " year = {2008},\n"
+        " publisher = {otava}\n"
+        "}\n"
+    )
+
+    assert muotoile_bibtex(viite) == odotettu
+
+def test_viitteita_ei_ole(client):
+    response = client.get(
+        "/lataa_viitteet",
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert "Ei ladattavia viitteitä!".encode("utf-8") in response.data
+
+def test_viitteiden_lautaus_toimii(client, test_db):
+    with sqlite3.connect(test_db) as conn:
+        conn.execute("""
+            INSERT INTO viitteet
+            (citation_key, author, title, year, reference_type)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "Martin2008",
+            "Robert C. Martin",
+            "Clean Code",
+            2008,
+            "Kirja"
+        ))
+
+    response = client.get("/lataa_viitteet")
+
+    assert response.status_code == 200
+    assert response.mimetype == "application/x-bibtex"
