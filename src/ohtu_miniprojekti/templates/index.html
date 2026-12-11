@@ -101,33 +101,46 @@
     </footer>
 
     <script>
-        const tyyppiValikko = document.getElementById("type");
-        const verkkosivuKentat = document.getElementById("kentat-verkkosivu");
-        const kirjaKentat = document.getElementById("kentat-kirja");
-        const artikkeliKentat = document.getElementById("kentat-artikkeli");
-        const muuKentat = document.getElementById("kentat-muu");
+            
+document.addEventListener("DOMContentLoaded", function () {
 
-        function paivitaKentat() {
-            verkkosivuKentat.style.display = "none";
-            kirjaKentat.style.display = "none";
-            artikkeliKentat.style.display = "none";
-            muuKentat.style.display = "none";
+    const tyyppiValikko = document.getElementById("type");
 
-            const valittu = tyyppiValikko.value;
+    const kenttaryhmat = {
+        "Verkkosivu": document.getElementById("kentat-verkkosivu"),
+        "Kirja": document.getElementById("kentat-kirja"),
+        "Artikkeli": document.getElementById("kentat-artikkeli"),
+        "Muu": document.getElementById("kentat-muu")
+    };
 
-            if (valittu === "Verkkosivu") {
-                verkkosivuKentat.style.display = "block";
-            } else if (valittu === "Kirja") {
-                kirjaKentat.style.display = "block";
-            } else if (valittu === "Artikkeli") {
-                artikkeliKentat.style.display = "block";
-            } else if (valittu === "Muu") {
-                muuKentat.style.display = "block";
-            }
-        }
+    function paivitaKentat() {
 
-        tyyppiValikko.addEventListener("change", paivitaKentat);
-        paivitaKentat();
+        const valittu = tyyppiValikko.value;
+
+        Object.entries(kenttaryhmat).forEach(([nimi, ryhma]) => {
+
+            const naytetaan = nimi === valittu;
+
+            // Näytetään tai piilotetaan kenttäryhmä
+            ryhma.style.display = naytetaan ? "block" : "none";
+
+            // Estetään piilotettujen kenttien lähettäminen
+            ryhma.querySelectorAll("input, select, textarea").forEach(kentta => {
+                kentta.disabled = !naytetaan;
+            });
+
+        });
+    }
+
+    tyyppiValikko.addEventListener("change", paivitaKentat);
+
+    // Suoritetaan heti
+    paivitaKentat();
+
+});
+
+
+
     </script>
 
 </body>
