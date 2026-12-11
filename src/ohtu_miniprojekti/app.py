@@ -58,6 +58,24 @@ app.secret_key = "avain"
 def index():
     return render_template("index.html")
 
+def tarkista_viite(citation_key, author, title, year, reference_type):
+    if not all([citation_key, author, title, year, reference_type]):
+        return "Kaikki kentät on täytettävä!"
+
+    if not year.isdecimal():
+        return "Vuosiluvun on oltava numero!"
+
+    if len(year) > 4 or int(year) < 1:
+        return "Virheellinen vuosiluku!"
+
+    if int(year) > date.today().year:
+        return "Vuosiluku ei voi olla tulevaisuudessa!"
+
+    if reference_type not in ["Verkkosivu", "Kirja", "Artikkeli", "Muu"]:
+        return "Virheellinen viitetyyppi!"
+
+    return None
+
 @app.route("/viitteet", methods =["GET", "POST"])
 def lisaa_viite():
     if request.method == "POST":
@@ -73,16 +91,12 @@ def lisaa_viite():
         pages = request.form.get("pages","").strip()
         note = request.form.get("note","").strip()
 
-        if not citation_key or not author or not title or not year or not reference_type:
-            flash("Kaikki kentät on täytettävä!")
-            return redirect(url_for("index"))
+        virhe = tarkista_viite(
+            citation_key, author, title, year, reference_type
+        )
 
-        if not year.isdigit():
-            flash("Vuosiluvun on oltava numero!")
-            return redirect(url_for("index"))
-
-        if int(year) > nykyinen_vuosi:
-            flash("Vuosiluku ei voi olla tulevaisuudessa")
+        if virhe:
+            flash(virhe)
             return redirect(url_for("index"))
 
         tallenna_viite(citation_key, author, title, year, reference_type, url, publisher, journal, pages, note)
@@ -145,6 +159,14 @@ def muokkaa_viite(id):
             pages = request.form.get("pages","").strip()
             note = request.form.get("note","").strip()
 
+            virhe = tarkista_viite(
+                citation_key, author, title, year, reference_type
+            )
+
+            if virhe:
+                flash(virhe)
+                return redirect(url_for("muokkaa_viite", id=id))
+
             conn.execute("""
                 UPDATE viitteet
                 SET citation_key = ?,
@@ -191,6 +213,25 @@ def poista_viite(id):
 
     return redirect(url_for("viitelista"))
 
+def bibtex_escape(arvo):
+    merkit = {
+        "\\": r"\textbackslash{}",
+        "{": r"\textbraceleft{}",
+        "}": r"\textbraceright{}",
+        "&": r"\&",
+        "%": r"\%",
+        "#": r"\#",
+        "_": r"\_",
+        "$": r"\$",
+        "~": r"\textasciitilde{}",
+        "^": r"\textasciicircum{}"
+    }
+
+    return "".join(
+        merkit.get(merkki,merkki)
+        for merkki in str(arvo)
+    )
+
 def muotoile_bibtex(viite):
     tyyppi_muunnos = {
         "Verkkosivu": "misc",
@@ -202,14 +243,21 @@ def muotoile_bibtex(viite):
     bib_tyyppi = tyyppi_muunnos.get(viite["reference_type"], "misc")
 
     kentat = [
-        f" author = {{{viite['author']}}}",
-        f" title = {{{viite['title']}}}",
-        f" year = {{{viite['year']}}}",
+        f" author = {{{bibtex_escape(viite['author'])}}}",
+        f" title = {{{bibtex_escape(viite['title'])}}}",
+        f" year = {{{bibtex_escape(viite['year'])}}}",
     ]
 
     for kentta in ["url", "publisher", "journal", "pages", "note"]:
-        if viite[kentta]:
-            kentat.append(f" {kentta} = {{{viite[kentta]}}}")
+        if not viite[kentta]:
+            continue
+
+        arvo = viite[kentta]
+
+        if kentta != "url":
+            arvo = bibtex_escape(arvo)
+
+        kentat.append(f" {kentta} = {{{arvo}}}")
 
     return f"@{bib_tyyppi}{{{viite['citation_key']},\n" + ",\n".join(kentat) + "\n}\n"
 
