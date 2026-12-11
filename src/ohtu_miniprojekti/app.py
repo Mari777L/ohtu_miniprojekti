@@ -241,9 +241,9 @@ def muotoile_bibtex(viite):
     bib_tyyppi = tyyppi_muunnos.get(viite["reference_type"], "misc")
 
     kentat = [
-        f" author = {{{viite['author']}}}",
-        f" title = {{{viite['title']}}}",
-        f" year = {{{viite['year']}}}",
+        f" author = {{{bibtex_escape(viite['author'])}}}",
+        f" title = {{{bibtex_escape(viite['title'])}}}",
+        f" year = {{{bibtex_escape(viite['year'])}}}",
     ]
 
     for kentta in ["url", "publisher", "journal", "pages", "note"]:

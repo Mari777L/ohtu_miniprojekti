@@ -299,4 +299,4 @@ def test_muotoilu_erikoismerkeilla():
 
     assert r"title = {Research \& Development \#1}" in tulos
     assert r"note = {100\% valmis}" in tulos
-    assert "author = {Matti Meikäläinen}" in tulos
+    assert "author = {Matti Mäkinen}" in tulos
