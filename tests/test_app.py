@@ -10,27 +10,27 @@ import os
 @pytest.fixture
 def test_db():
     db_fd, db_path = tempfile.mkstemp()
-    
+
     vanha_db = application.DB_POLKU
-    
+
     application.DB_POLKU = db_path
     application.alusta_tietokanta()
-    
+
     yield db_path
-    
+
     application.DB_POLKU = vanha_db
-    
+
     os.close(db_fd)
     #os.unlink(test_db)
 
 @pytest.fixture
 def client(test_db):
     app.config["TESTING"] = True
-    
+
     with app.test_client() as client:
         yield client
 
-    
+
 
 def test_etusivu_latautuu(client):
     response = client.get("/")
@@ -102,7 +102,7 @@ def test_viitteen_muokkaaminen_onnistuu(client, test_db):
             2000,
             "Kirja"
         ))
-    
+
         viite_id = conn.execute(
             "SELECT last_insert_rowid()"
         ).fetchone()[0]
@@ -146,7 +146,7 @@ def test_viitetta_ei_loydy(client):
             "year": "2008",
             "type": "Kirja",
         },
-        follow_redirects=True,  
+        follow_redirects=True,
     )
 
     assert response.status_code == 200
@@ -226,7 +226,7 @@ def test_viitelistan_suodatusnakyma_toimii(client, test_db):
 
     assert 'data-author="Maija"' in sivu
     assert 'data-year="2023"' in sivu
-    assert "Kirja" in sivu    
+    assert "Kirja" in sivu
 
 def test_muotoilu_toimii():
     viite = {
@@ -280,3 +280,23 @@ def test_viitteiden_lautaus_toimii(client, test_db):
 
     assert response.status_code == 200
     assert response.mimetype == "application/x-bibtex"
+
+def test_muotoilu_erikoismerkeilla():
+    viite = {
+        "citation_key": "Testi2026",
+        "author": "Matti Mäkinen",
+        "title": "Research & Development #1",
+        "year": 2026,
+        "reference_type": "Kirja",
+        "url": "",
+        "publisher": "Otava",
+        "journal": "",
+        "pages": "",
+        "note": "100% valmis"
+    }
+
+    tulos = muotoile_bibtex(viite)
+
+    assert r"title = {Research \& Development \#1}" in tulos
+    assert r"note = {100\% valmis}" in tulos
+    assert "author = {Matti Mäkinen}" in tulos
