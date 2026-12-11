@@ -21,7 +21,7 @@ def test_db():
     application.DB_POLKU = vanha_db
     
     os.close(db_fd)
-    #os.unlink(test_db)
+    os.unlink(db_path)
 
 @pytest.fixture
 def client(test_db):
@@ -280,3 +280,23 @@ def test_viitteiden_lautaus_toimii(client, test_db):
 
     assert response.status_code == 200
     assert response.mimetype == "application/x-bibtex"
+
+def test_muotoilu_erikoismerkeilla():
+    viite = {
+        "citation_key": "Testi2026",
+        "author": "Matti Mäkinen",
+        "title": "Research & Development #1",
+        "year": 2026,
+        "reference_type": "Kirja",
+        "url": "",
+        "publisher": "Otava",
+        "journal": "",
+        "pages": "",
+        "note": "100% valmis"
+    }
+
+    tulos = muotoile_bibtex(viite)
+
+    assert r"title = {Research \& Development \#1}" in tulos
+    assert r"note = {100\% valmis}" in tulos
+    assert "author = {Matti Meikäläinen}" in tulos
