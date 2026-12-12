@@ -27,3 +27,5 @@ dev = [
     "robotframework>=7.5.1",
     "robotframework-seleniumlibrary>=6.9.0",
 ]
+[tool.pylint.main]
+ignore-paths = ['(^|/)\.venv(/|$)']
