@@ -1,5 +1,6 @@
 *** Settings ***
 Library           SeleniumLibrary
+Library           OperatingSystem
 Suite Setup       Open Browser    http://localhost:5000    headlesschrome
 Suite Teardown    Close All Browsers
 
@@ -72,3 +73,24 @@ Viitteiden suodatus toimii
     Select From List By Label    id=type    Artikkeli
     Element Should Be Visible        xpath=//h3[text()='Virtanen2020']
     Element Should Not Be Visible    xpath=//h3[text()='Korhonen2022']
+
+Viitteiden lataaminen onnistuu
+    Remove Files    %{HOME}/Downloads/viitteet*.bib
+    
+    Go To    http://localhost:5000
+    Input Text    name=citation_key    Martin2009
+    Input Text    name=author          Robert C. Martin
+    Input Text    name=title           Clean Code
+    Input Text    name=year            2009
+    Select From List By Label    name=type    Kirja
+    Click Button    Lisää viite
+    Wait Until Page Contains    viite lisätty   timeout=3s
+
+    Go To    http://localhost:5000/viitelista
+    Element Should Be Visible    xpath=//h3[text()='Martin2009']
+
+    Click Element    xpath=//*[contains(text(), 'Lataa viitteet (.bib)')]
+    Wait Until Created    %{HOME}/Downloads/viitteet.bib    timeout=5s
+    ${sisalto}=    Get File    %{HOME}/Downloads/viitteet.bib
+    Should Contain    ${sisalto}    Martin2009
+    Remove File    %{HOME}/Downloads/viitteet.bib
