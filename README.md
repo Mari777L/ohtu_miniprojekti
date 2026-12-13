@@ -9,6 +9,8 @@
 [linkki sovellukseen](http://localhost:5000/)
 Jotta verkkosovellus toimii, app.py tiedosto on ajettava omalla koneella tai kontissa.
 
+[linkki raporttiin](https://docs.google.com/document/d/1WCDvNPIhdKWlKqk6eFjbCjAolfvR_bRAQ5fDZZL8JNE/edit?usp=sharing)
+
 Definition of Done:
 
 Vaatimus on suunniteltu ja toteutettu hyväksymiskriteerien mukaisesti.
